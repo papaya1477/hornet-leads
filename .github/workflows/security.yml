@@ -1,0 +1,99 @@
+# Pipeline de seguridad: se ejecuta en cada PR y en cada push a main/develop.
+# Los nombres de los jobs (gitleaks, semgrep, dependencias, trivy) son los
+# "status checks" que la protección de rama exige en verde antes del merge.
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitleaks:
+    # Secretos en el código y en TODO el historial de git
+    runs-on: ubuntu-latest
+    container: ghcr.io/gitleaks/gitleaks:v8.30.1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Buscar secretos
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          gitleaks git --redact --verbose --exit-code 1 .
+
+  semgrep:
+    # SAST: inyecciones, XSS, SSRF, JWT mal validado, etc.
+    runs-on: ubuntu-latest
+    container: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v7
+      - name: Análisis estático
+        run: |
+          semgrep scan \
+            --config p/owasp-top-ten \
+            --config p/nodejsscan \
+            --config p/react \
+            --config p/python \
+            --error --metrics=off
+
+  dependencias:
+    # SCA: dependencias npm y pip con vulnerabilidades conocidas (altas o críticas)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: npm audit (frontend y backend)
+        run: |
+          status=0
+          for dir in frontend backend; do
+            if [ -f "$dir/package-lock.json" ]; then
+              echo "::group::npm audit $dir"
+              (cd "$dir" && npm audit --audit-level=high --omit=dev) || status=1
+              echo "::endgroup::"
+            else
+              echo "Sin package-lock.json en $dir, se omite"
+            fi
+          done
+          exit $status
+      - name: pip-audit (data y recon-api)
+        run: |
+          pip install --quiet pip-audit
+          status=0
+          for dir in data recon-api; do
+            if [ -f "$dir/requirements.txt" ]; then
+              echo "::group::pip-audit $dir"
+              pip-audit -r "$dir/requirements.txt" --strict || status=1
+              echo "::endgroup::"
+            else
+              echo "Sin requirements.txt en $dir, se omite"
+            fi
+          done
+          exit $status
+
+  trivy:
+    # Dockerfiles, docker-compose e IaC mal configurados + vulnerabilidades del sistema de ficheros
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Trivy (vulnerabilidades, secretos y misconfiguración)
+        # Buena práctica de cadena de suministro: fijar esta action a un SHA de commit
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
