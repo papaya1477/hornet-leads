@@ -1,0 +1,7 @@
+# Un usuario de GitHub por línea (las líneas con # se ignoran).
+# Recibirán una invitación con permiso de escritura (push) y deben aceptarla.
+# Los de ciber también deben aparecer en .github/CODEOWNERS.
+#
+# usuario-ciber-1
+# usuario-fullstack-1
+# usuario-data-1
