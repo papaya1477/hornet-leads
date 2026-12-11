@@ -3,6 +3,8 @@
 # Node (package-lock.json) o Python (requirements*.txt), esté donde esté.
 # Los nombres de los jobs (gitleaks, semgrep, dependencias, trivy) son los
 # "status checks" que la protección de rama exige en verde antes del merge.
+# Todas las actions van fijadas a un commit SHA completo (versión en el comentario):
+# una etiqueta como @v7 la puede mover su autor, un SHA no. Dependabot los actualiza.
 name: security
 
 on:
@@ -23,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     container: ghcr.io/gitleaks/gitleaks:v8.30.1
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Buscar secretos
@@ -36,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     container: semgrep/semgrep
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Análisis estático
         run: |
           semgrep scan \
@@ -50,11 +52,11 @@ jobs:
     # SCA: dependencias npm y pip con vulnerabilidades conocidas (altas o críticas)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: npm audit (todos los package-lock.json del repo)
@@ -87,10 +89,10 @@ jobs:
     # Dockerfiles, docker-compose e IaC mal configurados + vulnerabilidades del sistema de ficheros
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Trivy (vulnerabilidades, secretos y misconfiguración)
-        # Buena práctica de cadena de suministro: fijar esta action a un SHA de commit
-        uses: aquasecurity/trivy-action@v0.36.0
+        # Fijada a un commit, no a una etiqueta: protege contra ataques a la cadena de suministro
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scanners: vuln,secret,misconfig
