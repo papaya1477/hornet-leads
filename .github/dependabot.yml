@@ -1,0 +1,15 @@
+# Dependabot del repo de Ciberseguridad.
+# cooldown: espera 7 días antes de proponer una versión recién publicada.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown:
+      default-days: 7
+  # Cuando recon-api tenga requirements.txt, quitad las # de estas 5 líneas:
+  # - package-ecosystem: pip
+  #   directory: /recon-api
+  #   schedule: { interval: weekly }
+  #   cooldown:
+  #     default-days: 7
