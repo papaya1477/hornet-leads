@@ -1,23 +1,9 @@
-# Dependabot abre PRs para actualizar dependencias vulnerables o antiguas.
-# Esas PRs también pasan por el pipeline de seguridad y por la revisión de ciber.
 version: 2
 updates:
-  - package-ecosystem: npm
-    directory: /frontend
-    schedule: { interval: weekly }
-    open-pull-requests-limit: 5
-  - package-ecosystem: npm
-    directory: /backend
-    schedule: { interval: weekly }
-    open-pull-requests-limit: 5
-  - package-ecosystem: pip
-    directory: /data
-    schedule: { interval: weekly }
-    open-pull-requests-limit: 5
-  - package-ecosystem: pip
-    directory: /recon-api
-    schedule: { interval: weekly }
-    open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+  # Cuando recon-api tenga requirements.txt, quitad las # de estas 3 líneas:
+  # - package-ecosystem: pip
+  #   directory: /recon-api
+  #   schedule: { interval: weekly }
