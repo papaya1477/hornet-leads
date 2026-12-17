@@ -1,4 +1,4 @@
-# Hornet Leads · Ciberseguridad
+# WaspGuard · Ciberseguridad
 
 Entregables de la vertical de Ciberseguridad del Desafío de Tripulaciones (The Bridge, diciembre 2026), para la herramienta interna de prospección de pymes de Hornetsecurity.
 
